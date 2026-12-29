@@ -1,0 +1,67 @@
+{
+  "mappings": [
+    {
+      "name": "fever events: usual answer",
+      "priority": 10,
+      "request": {
+        "method": "GET",
+        "urlPath": "/fever-provider/api/events"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/xml"
+        },
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><planList version=\"1.0\"><output><base_plan base_plan_id=\"1\" sell_mode=\"online\" title=\"Concert by the sea\"><plan plan_start_date=\"2021-06-30T21:00:00\" plan_end_date=\"2021-06-30T22:00:00\" plan_id=\"101\" sell_from=\"2020-07-01T00:00:00\" sell_to=\"2021-06-30T21:00:00\" sold_out=\"false\"><zone zone_id=\"1\" name=\"Stalls\" price=\"20.00\" capacity=\"243\" numbered=\"true\"/><zone zone_id=\"2\" name=\"Balcony\" price=\"15.00\" capacity=\"100\" numbered=\"true\"/></plan></base_plan><base_plan base_plan_id=\"2\" sell_mode=\"online\" title=\"Stand-up night\"><plan plan_start_date=\"2021-07-10T20:00:00\" plan_end_date=\"2021-07-10T21:30:00\" plan_id=\"102\" sell_from=\"2020-07-01T00:00:00\" sell_to=\"2021-07-10T20:00:00\" sold_out=\"false\"><zone zone_id=\"3\" name=\"Room\" price=\"55.00\" capacity=\"40\" numbered=\"true\"/></plan></base_plan><base_plan base_plan_id=\"3\" sell_mode=\"offline\" title=\"Only at the door\"><plan plan_start_date=\"2021-07-31T20:00:00\" plan_end_date=\"2021-07-31T21:00:00\" plan_id=\"103\" sell_from=\"2020-07-01T00:00:00\" sell_to=\"2021-07-31T20:00:00\" sold_out=\"false\"><zone zone_id=\"4\" name=\"Hall\" price=\"75.00\" capacity=\"16\" numbered=\"true\"/></plan></base_plan></output></planList>"
+      }
+    },
+    {
+      "name": "fever events: empty",
+      "priority": 1,
+      "scenarioName": "fever-provider",
+      "requiredScenarioState": "empty",
+      "request": {
+        "method": "GET",
+        "urlPath": "/fever-provider/api/events"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/xml"
+        },
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><planList version=\"1.0\"><output></output></planList>"
+      }
+    },
+    {
+      "name": "fever events: broken",
+      "priority": 1,
+      "scenarioName": "fever-provider",
+      "requiredScenarioState": "broken",
+      "request": {
+        "method": "GET",
+        "urlPath": "/fever-provider/api/events"
+      },
+      "response": {
+        "status": 500
+      }
+    },
+    {
+      "name": "fever events: slow",
+      "priority": 1,
+      "scenarioName": "fever-provider",
+      "requiredScenarioState": "slow",
+      "request": {
+        "method": "GET",
+        "urlPath": "/fever-provider/api/events"
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/xml"
+        },
+        "body": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><planList version=\"1.0\"><output><base_plan base_plan_id=\"1\" sell_mode=\"online\" title=\"Concert by the sea\"><plan plan_start_date=\"2021-06-30T21:00:00\" plan_end_date=\"2021-06-30T22:00:00\" plan_id=\"101\" sell_from=\"2020-07-01T00:00:00\" sell_to=\"2021-06-30T21:00:00\" sold_out=\"false\"><zone zone_id=\"1\" name=\"Stalls\" price=\"20.00\" capacity=\"243\" numbered=\"true\"/><zone zone_id=\"2\" name=\"Balcony\" price=\"15.00\" capacity=\"100\" numbered=\"true\"/></plan></base_plan><base_plan base_plan_id=\"2\" sell_mode=\"online\" title=\"Stand-up night\"><plan plan_start_date=\"2021-07-10T20:00:00\" plan_end_date=\"2021-07-10T21:30:00\" plan_id=\"102\" sell_from=\"2020-07-01T00:00:00\" sell_to=\"2021-07-10T20:00:00\" sold_out=\"false\"><zone zone_id=\"3\" name=\"Room\" price=\"55.00\" capacity=\"40\" numbered=\"true\"/></plan></base_plan><base_plan base_plan_id=\"3\" sell_mode=\"offline\" title=\"Only at the door\"><plan plan_start_date=\"2021-07-31T20:00:00\" plan_end_date=\"2021-07-31T21:00:00\" plan_id=\"103\" sell_from=\"2020-07-01T00:00:00\" sell_to=\"2021-07-31T20:00:00\" sold_out=\"false\"><zone zone_id=\"4\" name=\"Hall\" price=\"75.00\" capacity=\"16\" numbered=\"true\"/></plan></base_plan></output></planList>",
+        "fixedDelayMilliseconds": 20000
+      }
+    }
+  ]
+}

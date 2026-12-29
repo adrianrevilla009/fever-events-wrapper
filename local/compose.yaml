@@ -1,0 +1,87 @@
+# Everything that can run beside the projects. "kit up <profile>" starts a part of it, "kit up" what the projects need.
+# The versions are fixed, so that everybody has the same. Data is kept in volumes until "kit down --data".
+name: local
+
+services:
+  postgres:
+    profiles: [postgres]
+    image: postgres:16-alpine
+    environment: { POSTGRES_PASSWORD: postgres }
+    ports: ["5432:5432"]
+    volumes:
+      - postgres:/var/lib/postgresql/data
+      - ./postgres:/docker-entrypoint-initdb.d:ro # each project's database
+    healthcheck: { test: [CMD-SHELL, "pg_isready -h localhost -U postgres"], interval: 3s, retries: 30 }
+
+  redis:
+    profiles: [redis]
+    image: redis:7-alpine
+    command: redis-server --save "" --maxmemory 128mb --maxmemory-policy allkeys-lru
+    ports: ["6379:6379"]
+    healthcheck: { test: [CMD, redis-cli, ping], interval: 3s, retries: 30 }
+
+  kafka:
+    profiles: [kafka]
+    image: apache/kafka:4.1.0
+    ports: ["9092:9092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    healthcheck: { test: [CMD-SHELL, "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"], interval: 5s, timeout: 10s, retries: 20 }
+
+  # AWS on this machine. This is the last version that starts without an account at LocalStack. See README.md.
+  aws:
+    profiles: [aws]
+    image: localstack/localstack:4.14.0
+    ports: ["4566:4566"]
+    environment: { AWS_DEFAULT_REGION: eu-west-1, DISABLE_EVENTS: 1, SKIP_SSL_CERT_DOWNLOAD: 1 }
+    volumes:
+      - ./localstack/init:/etc/localstack/init/ready.d:ro # what each project needs
+      - /var/run/docker.sock:/var/run/docker.sock # for Lambda
+    healthcheck:
+      # Only once every script of the project's resources worked.
+      test: [CMD-SHELL, "curl -s localhost:4566/_localstack/init/ready >/tmp/init && grep -q '\"completed\": true' /tmp/init && ! grep -q ERROR /tmp/init"]
+      interval: 3s
+      retries: 40
+
+  # Stand-ins for the systems of others.
+  mocks:
+    profiles: [mocks]
+    image: wiremock/wiremock:3.13.3
+    command: --global-response-templating --disable-banner
+    ports: ["8089:8080"]
+    volumes: ["./mocks:/home/wiremock/mappings:ro"]
+    healthcheck: { test: [CMD-SHELL, "curl -sf localhost:8080/__admin/health"], interval: 3s, retries: 30 }
+
+  # Grafana, Prometheus, Loki, Tempo and an OpenTelemetry collector in one container.
+  observability:
+    profiles: [observability]
+    image: grafana/otel-lgtm:0.44.0
+    ports: ["3000:3000", "9090:9090", "3100:3100", "4317:4317", "4318:4318"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - ./observability/prometheus.yaml:/otel-lgtm/prometheus.yaml:ro
+      - ./observability/collector.yaml:/otel-lgtm/otelcol-config.yaml:ro
+      - ./observability/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/projects.yaml:ro
+      - ./observability/dashboards:/dashboards/shared:ro
+      - ../.state/local/dashboards:/dashboards/projects:ro
+      - ../.state/local/targets.json:/targets/targets.json:ro
+      - ../.state/local/logs:/logs:ro
+    healthcheck: { test: [CMD, /otel-lgtm/docker/healthcheck.sh], interval: 5s, timeout: 5s, retries: 30 }
+
+  sonar:
+    profiles: [sonar]
+    image: sonarqube:26.12.0.136340-community
+    ports: ["9000:9000"]
+    environment: { SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true" }
+    volumes: ["sonar:/opt/sonarqube/data"]
+    healthcheck: { test: [CMD-SHELL, "curl -s localhost:9000/api/system/status | grep -q '\"status\":\"UP\"'"], interval: 5s, retries: 60 }
+
+volumes: { postgres: {}, sonar: {} }

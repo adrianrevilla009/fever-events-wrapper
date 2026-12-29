@@ -1,0 +1,15 @@
+[
+  "kit",
+  ".claude/agents/reviewer-*",
+  ".claude/rules/kit-*",
+  ".claude/settings.json",
+  ".claude/skills/flow-*",
+  ".claude/skills/guide-*",
+  ".devcontainer/lifecycle",
+  ".github/workflows/kit.yml",
+  "local/README.md",
+  "local/compose.yaml",
+  "local/load/image",
+  "local/observability",
+  "local/sonar"
+]

@@ -1,0 +1,33 @@
+{
+  "steps": {
+    "prd": { "kind": "document", "skill": "flow-prd" },
+    "prd-review": { "kind": "review", "of": "prd", "skill": "flow-prd-review" },
+    "prd-approval": { "kind": "approval", "of": "prd" },
+    "tdr": { "kind": "document", "skill": "flow-tdr" },
+    "tdr-review": { "kind": "review", "of": "tdr", "skill": "flow-tdr-review" },
+    "tdr-approval": { "kind": "approval", "of": "tdr" },
+    "plan": { "kind": "document", "skill": "flow-plan" },
+    "plan-review": { "kind": "review", "of": "plan", "skill": "flow-plan-review" },
+    "plan-approval": { "kind": "approval", "of": "plan" },
+    "diagnosis": { "kind": "document", "skill": "flow-fix" },
+    "implement": { "kind": "build", "skill": "flow-implement", "skills": { "fix": "flow-fix", "change": "flow-change" } },
+    "implementation-review": { "kind": "review", "of": "code", "holds": true, "skill": "flow-implementation-review" },
+    "tests": { "kind": "task", "task": "check", "skill": "flow-local-test" },
+    "local-test": { "kind": "task", "task": "smoke", "skill": "flow-local-test" },
+    "pre-pr-review": { "kind": "review", "of": "code", "skill": "flow-pre-pr-review" },
+    "pr": { "kind": "pr", "skill": "flow-pr" },
+    "pr-review": { "kind": "review", "of": "code", "skill": "flow-pr-review" },
+    "merge": { "kind": "merge" }
+  },
+  "flows": {
+    "feature": [
+      "prd", "prd-review", "prd-approval",
+      "tdr", "tdr-review", "tdr-approval",
+      "plan", "plan-review", "plan-approval",
+      "implement", "implementation-review", "tests", "local-test", "pre-pr-review",
+      "pr", "pr-review", "merge"
+    ],
+    "fix": ["diagnosis", "implement", "tests", "local-test", "pre-pr-review", "pr", "pr-review", "merge"],
+    "change": ["implement", "tests", "local-test", "pre-pr-review", "pr", "pr-review", "merge"]
+  }
+}

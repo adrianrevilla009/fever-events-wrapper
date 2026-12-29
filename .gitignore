@@ -1,0 +1,4 @@
+projects/
+.cache/
+.state/
+all.code-workspace

@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": ["Bash(kit:*)"],
+    "deny": ["Read(./.cache/**)"]
+  },
+  "statusLine": { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/kit/kit statusline" },
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [
+        { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/kit/kit hook session" },
+        { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/kit/kit status" }
+      ] }
+    ],
+    "UserPromptExpansion": [
+      { "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/kit/kit hook typed" }] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Edit|MultiEdit|Write|NotebookEdit|Bash|Skill", "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/kit/kit hook guard || exit 2" }] }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|MultiEdit|Write|NotebookEdit", "hooks": [{ "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/kit/kit hook edited" }] }
+    ]
+  }
+}

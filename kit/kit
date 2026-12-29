@@ -1,0 +1,2 @@
+#!/bin/sh
+KIT_CWD=${KIT_CWD:-$PWD} exec node "$(dirname "$(readlink -f "$0")")/kit.mjs" "$@"

@@ -1,0 +1,38 @@
+version: 1
+resources: { cpu: 4, memory: 8gb, max_duration: 7h }
+
+# What runs at the start is in .devcontainer/lifecycle.
+hooks:
+  pre_destroy: sh .devcontainer/lifecycle/run.sh pre-stop
+
+workflows:
+  # The tests that need no Docker, because a run never has it. Everything else: "kit check" in a workspace.
+  unit-tests:
+    steps:
+      - run: kit/kit clone
+      - run: kit/kit check unit
+
+requests:
+  ai: true
+  network:
+    - github.com # the projects
+    - registry.npmjs.org # Claude Code, while the image is built
+    # gh, sudo and Docker, while the image is built
+    - archive.ubuntu.com
+    - security.ubuntu.com
+    - ports.ubuntu.com
+    # The images of local/compose.yaml
+    - registry-1.docker.io
+    - auth.docker.io
+    - production.cloudflare.docker.com
+    - production.cloudfront.docker.com
+    - repo.maven.apache.org # the dependencies of fever-events
+    - provider.code-challenge.feverup.com # the events API that it reads
+    # (kit adds here what "kit add" needs)
+    # - your-company.atlassian.net # Jira
+  secrets:
+    # A secret that is listed is needed: without it the workspace does not start.
+    - { name: GH_TOKEN, host: api.github.com } # for pull requests and issues
+    # - { name: JIRA_EMAIL, host: your-company.atlassian.net }
+    # - { name: JIRA_TOKEN, host: your-company.atlassian.net }
+    # - { name: SONAR_TOKEN, host: sonarcloud.io }

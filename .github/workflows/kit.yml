@@ -1,0 +1,21 @@
+name: Kit
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: 22 }
+      - run: kit/kit lint
+      - run: node --test kit/test/*.test.mjs
+      - name: Scripts and the services can be read
+        run: |
+          mkdir -p .state/local && echo '[]' >.state/local/targets.json
+          find .devcontainer kit local stacks -name '*.sh' -print0 | xargs -0 -n 1 sh -n
+          docker compose -f local/compose.yaml --profile '*' config --quiet
