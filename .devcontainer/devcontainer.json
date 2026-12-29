@@ -1,0 +1,12 @@
+{
+  "build": { "dockerfile": "Dockerfile" },
+  "containerEnv": {
+    // In the project folder, because the home folder is lost when the machine stops.
+    "CLAUDE_CONFIG_DIR": "/workspace/.state/claude",
+    "MAVEN_OPTS": "-Dmaven.repo.local=/workspace/.cache/m2"
+  },
+  // Each runs the .sh files of a folder. See lifecycle/README.md.
+  "onCreateCommand": "sh .devcontainer/lifecycle/run.sh on-create",
+  "postCreateCommand": "sh .devcontainer/lifecycle/run.sh post-create",
+  "postStartCommand": "sh .devcontainer/lifecycle/run.sh post-start"
+}

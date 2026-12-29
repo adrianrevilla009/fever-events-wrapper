@@ -1,0 +1,11 @@
+{
+  "hosts": [
+    "proxy.golang.org",
+    "sum.golang.org",
+    "storage.googleapis.com"
+  ],
+  "dockerfile": [
+    "COPY --from=golang:1 /usr/local/go /usr/local/go",
+    "RUN ln -sf /usr/local/go/bin/* /usr/local/bin/"
+  ]
+}

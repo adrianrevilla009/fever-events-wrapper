@@ -1,0 +1,32 @@
+{
+  "tracker": {
+    "type": "github"
+  },
+  "projects": {
+    "fever-events": {
+      "url": "https://github.com/adrianrevilla009/fever-events",
+      "branch": "main",
+      "protected": [
+        "main",
+        "development"
+      ],
+      "frozen": [
+        "src/main/resources/db/migration/"
+      ],
+      "tasks": {
+        "setup": "sh stacks/fever-events/setup.sh",
+        "check": "sh stacks/fever-events/check.sh",
+        "smoke": "sh stacks/fever-events/smoke.sh",
+        "run-app": "sh stacks/fever-events/run-app.sh",
+        "sonar": "sh stacks/fever-events/sonar.sh"
+      },
+      "local": [
+        "postgres",
+        "redis",
+        "mocks"
+      ],
+      "metrics": "http://localhost:8080/actuator/prometheus",
+      "dashboards": "observability/grafana/provisioning/dashboards"
+    }
+  }
+}

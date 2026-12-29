@@ -1,0 +1,13 @@
+{
+  "hosts": [
+    "repo.maven.apache.org",
+    "plugins.gradle.org",
+    "services.gradle.org",
+    "downloads.gradle.org"
+  ],
+  "dockerfile": [
+    "COPY --from=maven:3.9-eclipse-temurin-21 /opt/java/openjdk /opt/java/openjdk",
+    "ENV JAVA_HOME=/opt/java/openjdk",
+    "RUN ln -sf /opt/java/openjdk/bin/* /usr/local/bin/"
+  ]
+}

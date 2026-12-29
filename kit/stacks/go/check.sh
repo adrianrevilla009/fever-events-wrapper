@@ -1,0 +1,6 @@
+#!/bin/sh
+# Every test of {{name}}, as its pipeline runs them.
+set -eu
+cd "$(dirname "$0")/../../projects/{{name}}"
+go vet ./...
+exec go test ./...

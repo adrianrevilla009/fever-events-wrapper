@@ -1,0 +1,6 @@
+{
+  "hosts": [
+    "registry.npmjs.org"
+  ],
+  "dockerfile": []
+}
